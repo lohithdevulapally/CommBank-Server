@@ -3,6 +3,7 @@ using CommBank.Services;
 using CommBank.Models;
 using CommBank.Tests.Fake;
 using Microsoft.AspNetCore.Mvc;
+using Xunit;
 
 namespace CommBank.Tests;
 
@@ -21,13 +22,16 @@ public class GoalControllerTests
         // Arrange
         var goals = collections.GetGoals();
         var users = collections.GetUsers();
+
         IGoalsService goalsService = new FakeGoalsService(goals, goals[0]);
         IUsersService usersService = new FakeUsersService(users, users[0]);
+
         GoalController controller = new(goalsService, usersService);
 
         // Act
         var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
         controller.ControllerContext.HttpContext = httpContext;
+
         var result = await controller.Get();
 
         // Assert
@@ -47,13 +51,16 @@ public class GoalControllerTests
         // Arrange
         var goals = collections.GetGoals();
         var users = collections.GetUsers();
+
         IGoalsService goalsService = new FakeGoalsService(goals, goals[0]);
         IUsersService usersService = new FakeUsersService(users, users[0]);
+
         GoalController controller = new(goalsService, usersService);
 
         // Act
         var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
         controller.ControllerContext.HttpContext = httpContext;
+
         var result = await controller.Get(goals[0].Id!);
 
         // Assert
@@ -66,9 +73,30 @@ public class GoalControllerTests
     public async void GetForUser()
     {
         // Arrange
-        
+        var goals = collections.GetGoals();
+        var users = collections.GetUsers();
+
+        IGoalsService goalsService = new FakeGoalsService(goals, goals[0]);
+        IUsersService usersService = new FakeUsersService(users, users[0]);
+
+        GoalController controller = new(goalsService, usersService);
+
+        var userId = users[0].Id;
+
         // Act
-        
+        var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        controller.ControllerContext.HttpContext = httpContext;
+
+        var result = await controller.GetForUser(userId!);
+
         // Assert
+        var returnedGoals = Assert.IsAssignableFrom<IEnumerable<Goal>>(result);
+
+        Assert.NotNull(returnedGoals);
+
+        foreach (var goal in returnedGoals)
+        {
+            Assert.Equal(userId, goal.UserId);
+        }
     }
 }
